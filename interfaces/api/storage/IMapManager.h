@@ -172,56 +172,56 @@ public:
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadIdentificationFromFile(SRef<SolAR::datastructure::Identification> & identification) = 0;
+    virtual FrameworkReturnCode loadIdentificationFromFile(SRef<SolAR::datastructure::Identification> & identification) const = 0;
 
     /// @brief Load the map coordinate system data from the external file
     /// @param[out] coordinateSystem the coordinate system data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadCoordinateSystemFromFile(SRef<SolAR::datastructure::CoordinateSystem> & coordinateSystem) = 0;
+    virtual FrameworkReturnCode loadCoordinateSystemFromFile(SRef<SolAR::datastructure::CoordinateSystem> & coordinateSystem) const = 0;
 
     /// @brief Load the map point cloud data from the external file
     /// @param[out] pointCloud the point cloud data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadPointCloudFromFile(SRef<SolAR::datastructure::PointCloud> & pointCloud) = 0;
+    virtual FrameworkReturnCode loadPointCloudFromFile(SRef<SolAR::datastructure::PointCloud> & pointCloud) const = 0;
 
     /// @brief Load the map keyframe collection data from the external file
     /// @param[out] keyframeCollection the keyframe collection data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadKeyframeCollectionFromFile(SRef<SolAR::datastructure::KeyframeCollection> & keyframeCollection) = 0;
+    virtual FrameworkReturnCode loadKeyframeCollectionFromFile(SRef<SolAR::datastructure::KeyframeCollection> & keyframeCollection) const = 0;
 
     /// @brief Load the map keyframe retrieval data from the external file
     /// @param[out] keyframeRetrieval the keyframe retrieval data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadKeyframeRetrievalFromFile(SRef<SolAR::datastructure::KeyframeRetrieval> & keyframeRetrieval) = 0;
+    virtual FrameworkReturnCode loadKeyframeRetrievalFromFile(SRef<SolAR::datastructure::KeyframeRetrieval> & keyframeRetrieval) const = 0;
 
     /// @brief Load the map mask 2D collection data from the external file
     /// @param[out] mask2DCollection the mask 2D collection data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadMask2DCollectionFromFile(SRef<SolAR::datastructure::Mask2DCollection> & mask2DCollection) = 0;
+    virtual FrameworkReturnCode loadMask2DCollectionFromFile(SRef<SolAR::datastructure::Mask2DCollection> & mask2DCollection) const = 0;
 
     /// @brief Load the map camera parameters collection data from the external file
     /// @param[out] cameraParametersCollection the camera parameters collection data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadCameraParametersCollectionFromFile(SRef<SolAR::datastructure::CameraParametersCollection> & cameraParametersCollection) = 0;
+    virtual FrameworkReturnCode loadCameraParametersCollectionFromFile(SRef<SolAR::datastructure::CameraParametersCollection> & cameraParametersCollection) const = 0;
 
     /// @brief Load the map covisibility graph data from the external file
     /// @param[out] covisibilityGraph the covisibility graph data of the map
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
-    virtual FrameworkReturnCode loadCovisibilityGraphFromFile(SRef<SolAR::datastructure::CovisibilityGraph> & covisibilityGraph) = 0;
+    virtual FrameworkReturnCode loadCovisibilityGraphFromFile(SRef<SolAR::datastructure::CovisibilityGraph> & covisibilityGraph) const = 0;
 
     /// @brief Delete the map in external file
     /// @return FrameworkReturnCode::_SUCCESS_ if the deletion succeeds, else FrameworkReturnCode::_ERROR.
