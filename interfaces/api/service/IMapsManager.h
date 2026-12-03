@@ -389,6 +389,7 @@ public:
     /// @param[in] geoReference the georeference of the map
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the georeference has been set
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
     /// * else FrameworkReturnCode::_ERROR_
     virtual FrameworkReturnCode setMapGeoReference(const std::string & mapUUID,
                                                    const SRef<SolAR::datastructure::GeoReference> & geoReference) = 0;
@@ -398,8 +399,10 @@ public:
     /// @param[out] geoReference the georeference of the map, if exists
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the georeference is available
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_MAP_NO_DATA if no georeference is available for the map
     /// * else FrameworkReturnCode::_ERROR_
-    virtual FrameworkReturnCode getMapGeoReference(const std::string & clientUUID,
+    virtual FrameworkReturnCode getMapGeoReference(const std::string & mapUUID,
                                                    SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
 
     /// @brief Indicate if a map has a georeference
@@ -407,19 +410,22 @@ public:
     /// @param[out] isGeoReferenced true if the map has a georeference, false otherwise
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the request succeeds
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
     /// * else FrameworkReturnCode::_ERROR_
-    virtual FrameworkReturnCode isMapGeoReferenced(const std::string & clientUUID,
+    virtual FrameworkReturnCode isMapGeoReferenced(const std::string & mapUUID,
                                                    bool isGeoReferenced) const = 0;
 
-    /// @brief Request the front end to get the geo-pose of a client
-    /// @brief based on the last pose processed by the relocalization service
-    /// @brief and transformed using the map geo-reference (if available)
-    /// @param[in] clientUUID UUID of the client (must have an active mapping/relocalization session)
+    /// @brief Convert a pose in the map coordinate system (e.g. a keyframe pose) to a geopose using the given map georeference
+    /// @param[in] mapUUID UUID of the map to use for the conversion (if georeferenced)
+    /// @param[in] mapPose the pose in the map coordinate system
     /// @param[out] geoPose the geo-pose, whose orientation is relative to the local East-North-Up frame at the pose position
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the client geo-pose is available
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_MAP_NO_DATA if the conversion is not possible (no georeference for the map)
     /// * else FrameworkReturnCode::_ERROR_
-    virtual FrameworkReturnCode getClientGeoPose(const std::string & clientUUID,
+    virtual FrameworkReturnCode mapPoseToGeoPose(const std::string & mapUUID,
+                                                 const SolAR::datastructure::Transform3Df & mapPose,
                                                  SolAR::datastructure::GeoPose & geoPose) const = 0;
 };
 
