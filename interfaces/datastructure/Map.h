@@ -440,13 +440,13 @@ public:
 
     /// @brief Get the georeference of the map
     /// @return the georeference (read-only, it can be shared between maps), or nullptr if the map is not georeferenced
-    const SRef<const GeoReference> & getConstGeoReference() const;
+    const SRef<GeoReference> & getGeoReference() const;
 
     /// @brief Set the georeference of the map
     /// @param[in] geoReference the georeference, or nullptr to mark the map as not georeferenced
     /// @return FrameworkReturnCode::_SUCCESS if the georeference is set, FrameworkReturnCode::_ERROR_ if it is not valid
     /// (see GeoReference::isValid), in which case the current georeference of the map is kept
-    FrameworkReturnCode setGeoReference(const SRef<const GeoReference> & geoReference);
+    FrameworkReturnCode setGeoReference(const SRef<GeoReference> & geoReference);
 
     /// @brief Convert a pose in the map coordinate system (e.g. a keyframe pose) to a geopose
     /// @param[in] mapPose the pose in the map coordinate system (pose frame to map frame)
@@ -480,7 +480,7 @@ private:
     std::vector<MapProcessingStep> m_mapProcessingHistory;
 
     // Georeference of the map (nullptr if the map is not georeferenced)
-    SRef<const GeoReference>                            m_geoReference;
+    SRef<GeoReference>                                  m_geoReference = nullptr;
 };
 
 DECLARESERIALIZE(Map);
