@@ -649,6 +649,7 @@ public:
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the client geo-pose is available
     /// * FrameworkReturnCode::_UNKNOWN_CLIENT_UUID if the client UUID is unknown (no session)
+    /// * FrameworkReturnCode::_MAP_NO_DATA if no geo-pose is available for the client
     /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
     /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
     /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid

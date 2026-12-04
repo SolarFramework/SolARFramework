@@ -420,7 +420,7 @@ public:
     /// @param[in] mapPose the pose in the map coordinate system
     /// @param[out] geoPose the geo-pose, whose orientation is relative to the local East-North-Up frame at the pose position
     /// @return
-    /// * FrameworkReturnCode::_SUCCESS if the client geo-pose is available
+    /// * FrameworkReturnCode::_SUCCESS if the geo-pose is available
     /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
     /// * FrameworkReturnCode::_MAP_NO_DATA if the conversion is not possible (no georeference for the map)
     /// * else FrameworkReturnCode::_ERROR_
