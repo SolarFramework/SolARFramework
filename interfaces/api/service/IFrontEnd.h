@@ -640,7 +640,7 @@ public:
     /// * else FrameworkReturnCode::_ERROR_
     virtual FrameworkReturnCode isMapGeoReferenced(const std::string & accessToken,
                                                    const std::string & mapUUID,
-                                                   bool isGeoReferenced) const = 0;
+                                                   bool & isGeoReferenced) const = 0;
 
     /// @brief Request the front end to get the geo-pose of a client
     /// @brief based on the last pose processed by the relocalization service

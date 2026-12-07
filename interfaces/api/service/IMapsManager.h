@@ -415,7 +415,7 @@ public:
     /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
     /// * else FrameworkReturnCode::_ERROR_
     virtual FrameworkReturnCode isMapGeoReferenced(const std::string & mapUUID,
-                                                   bool isGeoReferenced) const = 0;
+                                                   bool & isGeoReferenced) const = 0;
 
     /// @brief Convert a pose in the map coordinate system (e.g. a keyframe pose) to a geopose using the given map georeference
     /// @param[in] mapUUID UUID of the map to use for the conversion (if georeferenced)
