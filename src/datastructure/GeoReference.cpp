@@ -268,6 +268,62 @@ Maths::Matrix3d mapToEnuRotation(MapUpAxis upAxis, double headingDeg)
     throw std::invalid_argument("invalid MapUpAxis value " + std::to_string(static_cast<int>(upAxis)));
 }
 
+void extractRightForward(const Maths::Matrix3d& r, MapUpAxis upAxis, Vector3d& right, Vector3d& forward)
+{
+    switch (upAxis) {
+        case MapUpAxis::Z_UP:       right = r.col(0); forward =  r.col(1); return;
+        case MapUpAxis::MINUS_Z_UP: right = r.col(0); forward = -r.col(1); return;
+        case MapUpAxis::Y_UP:       right = r.col(0); forward = -r.col(2); return;
+        case MapUpAxis::MINUS_Y_UP: right = r.col(0); forward =  r.col(2); return;
+        case MapUpAxis::X_UP:       right = r.col(1); forward =  r.col(2); return;
+        case MapUpAxis::MINUS_X_UP: right = r.col(1); forward = -r.col(2); return;
+    }
+    throw std::invalid_argument("invalid MapUpAxis value " + std::to_string(static_cast<int>(upAxis)));
+}
+
+MapUpAxis enuRotationToMapUpAxis(const Maths::Matrix3d& r)
+{
+    // The "up" axis of the map is the one that corresponds to ±Z in the ENU frame:
+    // It is the column with the largest absolute value in the Z row (row 2).
+    int idx = 0;
+    double best = std::abs(r(2, 0));
+    for (int i = 1; i < 3; ++i) {
+        const double v = std::abs(r(2, i));
+        if (v > best) { best = v; idx = i; }
+    }
+
+    // Safeguard: the matrix must effectively align an axis map with the ±Z direction (tolerance ~ 8°)
+    if (best < 0.99) {
+        throw std::invalid_argument("matrix is not compatible with any MapUpAxis (no map axis aligned with ENU up)");
+    }
+
+    const bool positive = r(2, idx) > 0.0;
+    switch (idx) {
+    case 0:  return positive ? MapUpAxis::X_UP : MapUpAxis::MINUS_X_UP;
+    case 1:  return positive ? MapUpAxis::Y_UP : MapUpAxis::MINUS_Y_UP;
+    default: return positive ? MapUpAxis::Z_UP : MapUpAxis::MINUS_Z_UP;
+    }
+}
+
+double enuRotationToHeadingDeg(const Maths::Matrix3d& r, MapUpAxis upAxis)
+{
+    Vector3d right, forward;
+    extractRightForward(r, upAxis, right, forward);
+
+    // right   = ( c, -s, 0)
+    // forward = ( s,  c, 0)
+    // => s = forward.x = -right.y   et   c = forward.y = right.x
+    // The two estimates are combined for greater numerical robustness.
+    const double s = 0.5 * (forward.x() - right.y());
+    const double c = 0.5 * (forward.y() + right.x());
+
+    double headingDeg = std::atan2(s, c) / SOLAR_DEG2RAD;  // in ]-180, 180]
+    if (headingDeg < 0.0) {
+        headingDeg += 360.0;                               // normalisation in [0, 360[
+    }
+    return headingDeg;
+}
+
 GeoReference::GeoReference() : m_createdTime(nowIso8601Utc())
 {
 }
@@ -327,6 +383,16 @@ void GeoReference::setMethod(GeoReferenceMethod method, const std::string& sourc
 {
     m_method = method;
     m_sourceMapId = sourceMapId;
+}
+
+ MapUpAxis GeoReference::getMapUpAxis() const
+{
+    return enuRotationToMapUpAxis(Maths::Matrix3d(m_originGeoPose.quaternion.normalized().toRotationMatrix()));
+}
+
+ double GeoReference::getHeadingDeg() const
+{
+    return enuRotationToHeadingDeg(Maths::Matrix3d(m_originGeoPose.quaternion.normalized().toRotationMatrix()), getMapUpAxis());
 }
 
 bool GeoReference::isValid(std::string& error) const

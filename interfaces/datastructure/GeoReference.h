@@ -405,6 +405,18 @@ public:
     void setCreatedTime(const std::string& createdTime) { m_createdTime = createdTime; }
 
     /**
+     * @brief Get which map axis points up
+     * @return the map axis that points up
+     */
+    MapUpAxis getMapUpAxis() const;
+
+    /**
+     * @brief Get compass bearing of the map forward axis (see MapUpAxis), in degrees clockwise
+     * @return the compass bearing of the map forward axis
+     */
+    double getHeadingDeg() const;
+
+    /**
      * @brief Check the georeference against the schema rules
      * @param[out] error description of the first violated rule, empty if valid
      * @return true if valid
@@ -503,6 +515,33 @@ Maths::Matrix3d enuToEcefRotation(double lat_deg, double lon_deg);
  * @throws std::invalid_argument if upAxis is not a valid MapUpAxis
  */
 Maths::Matrix3d mapToEnuRotation(MapUpAxis upAxis, double headingDeg);
+
+/**
+ * @brief Extracts the right and forward vectors (expressed in ENU) from the matrix, based on the map's "up" axis.
+ * @param[in] r the map_to_enu rotation
+ * @param[in] upAxis which map axis points up
+ * @param[out] right the right vector
+ * @param[out] forward the forward vector
+ * @return the upAxis which map axis points up
+ * @throws std::invalid_argument if upAxis is not a valid MapUpAxis
+ */
+void extractRightForward(const Maths::Matrix3d& r, MapUpAxis upAxis, Vector3d& right, Vector3d& forward);
+
+/**
+ * @brief Get the gravity-aligned map frame from a rotation
+ * @param[in] r the map_to_enu rotation, whose columns are the map X, Y and Z axes expressed in ENU
+ * @return the upAxis which map axis points up
+ * @throws std::invalid_argument if the matrix is not compatible with any MapUpAxis
+ */
+MapUpAxis enuRotationToMapUpAxis(const Maths::Matrix3d& r);
+
+/**
+ * @brief Get the compass bearing of the map forward axis from a rotation
+ * @param[in] r the map_to_enu rotation, whose columns are the map X, Y and Z axes expressed in ENU
+ * @param[in] upAxis which map axis points up
+ * @return the compass bearing of the map forward axis (see MapUpAxis), in degrees clockwise from North
+ */
+double enuRotationToHeadingDeg(const Maths::Matrix3d& r, MapUpAxis upAxis);
 
 DECLARESERIALIZE(GeoReference);
 
