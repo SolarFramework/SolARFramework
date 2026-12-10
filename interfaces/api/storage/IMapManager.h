@@ -233,16 +233,36 @@ public:
     /// @param[out] descriptorType the descriptor type value
     /// @param[out] globalDescriptorType the global descriptor type value
     /// @param[out] embedKeyframeImages indicate if keyframe images are embedded or not in the map datastructure
-    /// @param[out] mapProcessingHistory list of processing steps previously applied to the map
+    /// @param[out] mapProcessingHistory the processing steps applied to the map
+    /// @param[out] geoReference if not nullptr, receives the georeference, or nullptr if the map is not georeferenced
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_INFORMATION_FILE if information file is missing
-    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    /// * FrameworkReturnCode::_SUCCESS if the loading succeeds, else FrameworkReturnCode::_ERROR_ (e.g. invalid georef)
     virtual FrameworkReturnCode loadInformationFromFile(const std::string & filePath,
                                                         std::string & version,
                                                         SolAR::datastructure::DescriptorType & descriptorType,
                                                         SolAR::datastructure::GlobalDescriptorType & globalDescriptorType,
                                                         bool & embedKeyframeImages,
-                                                        std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory) = 0;
+                                                        std::vector<MapProcessingStep> & mapProcessingHistory,
+                                                        SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
+
+    /// @brief Save the map information to the dedicated file
+    /// @param[in] filePath the file path of the information file
+    /// @param[in] version the version of the framework used to create the map
+    /// @param[in] descriptorType the descriptor type value
+    /// @param[in] globalDescriptorType the global descriptor type value
+    /// @param[in] embedKeyframeImages indicate if keyframe images are embedded or not in the map datastructure
+    /// @param[in] mapProcessingHistory list of processing steps previously applied to the map
+    /// @param[in] geoReference if not nullptr, save the georeference, or nullptr if the map is not georeferenced
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS_ if the saving succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode saveInformationToFile(const std::string & filePath,
+                                                      const std::string & version,
+                                                      const SolAR::datastructure::DescriptorType & descriptorType,
+                                                      const SolAR::datastructure::GlobalDescriptorType & globalDescriptorType,
+                                                      const bool & embedKeyframeImages,
+                                                      const std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory,
+                                                      const SRef<SolAR::datastructure::GeoReference> & geoReference = nullptr) const = 0;
 
     /// @brief Test the compatibility of a map (version and descriptor types)
     /// @param[in] descriptorType the descriptor type reference value
