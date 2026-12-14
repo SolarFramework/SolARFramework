@@ -258,9 +258,9 @@ public:
     /// * FrameworkReturnCode::_SUCCESS_ if the saving succeeds, else FrameworkReturnCode::_ERROR.
     virtual FrameworkReturnCode saveInformationToFile(const std::string & filePath,
                                                       const std::string & version,
-                                                      const SolAR::datastructure::DescriptorType & descriptorType,
-                                                      const SolAR::datastructure::GlobalDescriptorType & globalDescriptorType,
-                                                      const bool & embedKeyframeImages,
+                                                      const SolAR::datastructure::DescriptorType descriptorType,
+                                                      const SolAR::datastructure::GlobalDescriptorType globalDescriptorType,
+                                                      const bool embedKeyframeImages,
                                                       const std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory,
                                                       const SRef<SolAR::datastructure::GeoReference> & geoReference = nullptr) const = 0;
 

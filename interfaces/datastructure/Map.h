@@ -439,7 +439,7 @@ public:
     bool isGeoreferenced() const;
 
     /// @brief Get the georeference of the map
-    /// @return the georeference (read-only, it can be shared between maps), or nullptr if the map is not georeferenced
+    /// @return the georeference, or nullptr if the map is not georeferenced
     const SRef<GeoReference> & getGeoReference() const;
 
     /// @brief Set the georeference of the map
