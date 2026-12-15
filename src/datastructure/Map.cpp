@@ -291,12 +291,12 @@ bool Map::isGeoreferenced() const
     return m_geoReference != nullptr;
 }
 
-const SRef<const GeoReference> & Map::getConstGeoReference() const
+const SRef<GeoReference> & Map::getGeoReference() const
 {
     return m_geoReference;
 }
 
-FrameworkReturnCode Map::setGeoReference(const SRef<const GeoReference> & geoReference)
+FrameworkReturnCode Map::setGeoReference(const SRef<GeoReference> & geoReference)
 {
     if (geoReference) {
         std::string error;

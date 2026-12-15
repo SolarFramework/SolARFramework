@@ -19,6 +19,7 @@
 
 #include "core/Messages.h"
 #include "datastructure/Map.h"
+#include "datastructure/GeoReference.h"
 #include <xpcf/api/IComponentIntrospect.h>
 #include <xpcf/api/IComponentManager.h>
 #include <xpcf/core/helpers.h>
@@ -239,6 +240,7 @@ public:
     /// @param[out] dataSize global size of the data structure of the map (in bytes)
     /// @param[out] areImageSaved true if images are saved with keyframes, false otherwise
     /// @param[out] mapProcessingHistory list of processing steps previously applied to the map
+    /// @param[out] geoReference the georeference of the map, if exists
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the map information is available
     /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
@@ -251,7 +253,8 @@ public:
                                            SolAR::datastructure::DescriptorType & descriptorType,
                                            uint32_t & dataSize,
                                            bool & areImageSaved,
-                                           std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory) const = 0;
+                                           std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory,
+                                           SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
 
     /// @brief Get data file contents for a specific map in a compressed buffer (ZIP format), to make a backup locally
     /// @param[in] mapUUID UUID of the map
@@ -383,6 +386,49 @@ public:
         const MapExportImportFormat & importFormat,
         const std::vector<unsigned char> & compressedZipImport) const = 0;
 
+    /// @brief Set the georeference for the given map
+    /// @param[in] mapUUID UUID of the map to use
+    /// @param[in] geoReference the georeference of the map
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the georeference has been set
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode setMapGeoReference(const std::string & mapUUID,
+                                                   const SRef<SolAR::datastructure::GeoReference> & geoReference) = 0;
+
+    /// @brief Get the georeference of the given map
+    /// @param[in] mapUUID UUID of the map to use
+    /// @param[out] geoReference the georeference of the map, if exists
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the georeference is available
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_MAP_NO_DATA if no georeference is available for the map
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode getMapGeoReference(const std::string & mapUUID,
+                                                   SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
+
+    /// @brief Indicate if a map has a georeference
+    /// @param[in] mapUUID UUID of the map to use
+    /// @param[out] isGeoReferenced true if the map has a georeference, false otherwise
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the request succeeds
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode isMapGeoReferenced(const std::string & mapUUID,
+                                                   bool & isGeoReferenced) const = 0;
+
+    /// @brief Convert a pose in the map coordinate system (e.g. a keyframe pose) to a geopose using the given map georeference
+    /// @param[in] mapUUID UUID of the map to use for the conversion (if georeferenced)
+    /// @param[in] mapPose the pose in the map coordinate system
+    /// @param[out] geoPose the geo-pose, whose orientation is relative to the local East-North-Up frame at the pose position
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the geo-pose is available
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_MAP_NO_DATA if the conversion is not possible (no georeference for the map)
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode mapPoseToGeoPose(const std::string & mapUUID,
+                                                 const SolAR::datastructure::Transform3Df & mapPose,
+                                                 SolAR::datastructure::GeoPose & geoPose) const = 0;
 };
 
 } // service
