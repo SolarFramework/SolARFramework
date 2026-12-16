@@ -167,6 +167,62 @@ public:
     /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
     virtual FrameworkReturnCode loadFromFile() = 0;
 
+    /// @brief Load the map identification data from the external file
+    /// @param[out] identification the identification data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadIdentificationFromFile(SRef<SolAR::datastructure::Identification> & identification) const = 0;
+
+    /// @brief Load the map coordinate system data from the external file
+    /// @param[out] coordinateSystem the coordinate system data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadCoordinateSystemFromFile(SRef<SolAR::datastructure::CoordinateSystem> & coordinateSystem) const = 0;
+
+    /// @brief Load the map point cloud data from the external file
+    /// @param[out] pointCloud the point cloud data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadPointCloudFromFile(SRef<SolAR::datastructure::PointCloud> & pointCloud) const = 0;
+
+    /// @brief Load the map keyframe collection data from the external file
+    /// @param[out] keyframeCollection the keyframe collection data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadKeyframeCollectionFromFile(SRef<SolAR::datastructure::KeyframeCollection> & keyframeCollection) const = 0;
+
+    /// @brief Load the map keyframe retrieval data from the external file
+    /// @param[out] keyframeRetrieval the keyframe retrieval data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadKeyframeRetrievalFromFile(SRef<SolAR::datastructure::KeyframeRetrieval> & keyframeRetrieval) const = 0;
+
+    /// @brief Load the map mask 2D collection data from the external file
+    /// @param[out] mask2DCollection the mask 2D collection data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadMask2DCollectionFromFile(SRef<SolAR::datastructure::Mask2DCollection> & mask2DCollection) const = 0;
+
+    /// @brief Load the map camera parameters collection data from the external file
+    /// @param[out] cameraParametersCollection the camera parameters collection data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadCameraParametersCollectionFromFile(SRef<SolAR::datastructure::CameraParametersCollection> & cameraParametersCollection) const = 0;
+
+    /// @brief Load the map covisibility graph data from the external file
+    /// @param[out] covisibilityGraph the covisibility graph data of the map
+    /// @return
+    /// * FrameworkReturnCode::_MAP_MISSING_BINARY_FILE if the binary file is missing
+    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode loadCovisibilityGraphFromFile(SRef<SolAR::datastructure::CovisibilityGraph> & covisibilityGraph) const = 0;
+
     /// @brief Delete the map in external file
     /// @return FrameworkReturnCode::_SUCCESS_ if the deletion succeeds, else FrameworkReturnCode::_ERROR.
     virtual FrameworkReturnCode deleteFile() = 0;
@@ -177,16 +233,36 @@ public:
     /// @param[out] descriptorType the descriptor type value
     /// @param[out] globalDescriptorType the global descriptor type value
     /// @param[out] embedKeyframeImages indicate if keyframe images are embedded or not in the map datastructure
-    /// @param[out] mapProcessingHistory list of processing steps previously applied to the map
+    /// @param[out] mapProcessingHistory the processing steps applied to the map
+    /// @param[out] geoReference if not nullptr, receives the georeference, or nullptr if the map is not georeferenced
     /// @return
     /// * FrameworkReturnCode::_MAP_MISSING_INFORMATION_FILE if information file is missing
-    /// * FrameworkReturnCode::_SUCCESS_ if the loading succeeds, else FrameworkReturnCode::_ERROR.
+    /// * FrameworkReturnCode::_SUCCESS if the loading succeeds, else FrameworkReturnCode::_ERROR_ (e.g. invalid georef)
     virtual FrameworkReturnCode loadInformationFromFile(const std::string & filePath,
                                                         std::string & version,
                                                         SolAR::datastructure::DescriptorType & descriptorType,
                                                         SolAR::datastructure::GlobalDescriptorType & globalDescriptorType,
                                                         bool & embedKeyframeImages,
-                                                        std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory) = 0;
+                                                        std::vector<MapProcessingStep> & mapProcessingHistory,
+                                                        SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
+
+    /// @brief Save the map information to the dedicated file
+    /// @param[in] filePath the file path of the information file
+    /// @param[in] version the version of the framework used to create the map
+    /// @param[in] descriptorType the descriptor type value
+    /// @param[in] globalDescriptorType the global descriptor type value
+    /// @param[in] embedKeyframeImages indicate if keyframe images are embedded or not in the map datastructure
+    /// @param[in] mapProcessingHistory list of processing steps previously applied to the map
+    /// @param[in] geoReference if not nullptr, save the georeference, or nullptr if the map is not georeferenced
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS_ if the saving succeeds, else FrameworkReturnCode::_ERROR.
+    virtual FrameworkReturnCode saveInformationToFile(const std::string & filePath,
+                                                      const std::string & version,
+                                                      const SolAR::datastructure::DescriptorType descriptorType,
+                                                      const SolAR::datastructure::GlobalDescriptorType globalDescriptorType,
+                                                      const bool embedKeyframeImages,
+                                                      const std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory,
+                                                      const SRef<SolAR::datastructure::GeoReference> & geoReference = nullptr) const = 0;
 
     /// @brief Test the compatibility of a map (version and descriptor types)
     /// @param[in] descriptorType the descriptor type reference value

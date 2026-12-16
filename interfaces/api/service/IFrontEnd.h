@@ -26,6 +26,7 @@
 #include "datastructure/Map.h"
 #include "datastructure/MathDefinitions.h"
 #include "datastructure/PointCloud.h"
+#include "datastructure/GeoReference.h"
 #include <xpcf/api/IComponentIntrospect.h>
 #include <xpcf/api/IComponentManager.h>
 #include <xpcf/core/helpers.h>
@@ -387,6 +388,7 @@ public:
     /// @param[out] dataSize global size of the data structure of the map (in bytes)
     /// @param[out] areImageSaved true if images are saved with keyframes, false otherwise
     /// @param[out] mapProcessingHistory list of processing steps previously applied to the map
+    /// @param[out] geoReference the georeference of the map, if exists
     /// @return
     /// * FrameworkReturnCode::_SUCCESS if the map information is available
     /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
@@ -398,7 +400,8 @@ public:
                                            SolAR::datastructure::DescriptorType & descriptorType,
                                            uint32_t & dataSize,
                                            bool & areImageSaved,
-                                           std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory) const = 0;
+                                           std::vector<SolAR::datastructure::MapProcessingStep> & mapProcessingHistory,
+                                           SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
 
     /// @brief Get data file contents for a specific map in a compressed buffer (ZIP format), to make a backup locally
     /// @param[in] accessToken a valid Token collected by client after login to the authentication server
@@ -443,9 +446,50 @@ public:
     virtual FrameworkReturnCode getAvailableMapProcessingTypes(const std::string & accessToken,
                                                                std::vector<MapProcessingType> & availableTypes) const = 0;
 
+    /// @brief Extract images from a video (provided via its URL) asynchronously - for instance to be used in Structure from Motion processing
+    ///        First, generate a new UUID for this set of images that then can be used to get extraction status
+    ///        Then, start an asynchronous task to retrieve the video from its URL, save it locally,
+    ///        extract images from this video and store them in a persistent and shared location
+    ///        Finaly, delete the video file, which is no longer needed
+    /// @param[in] accessToken a valid Token collected by client after login to the authentication server
+    /// @param[in] videoURL the URL of the video
+    /// @param[in] headers optional headers for the video request (a token for example)
+    /// @param[out] imageUUID the UUID of the new set of images that will result from the extraction process
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if image extraction process is started
+    /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
+    /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
+    /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid
+    /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
+    /// * FrameworkReturnCode::_BUSY if an image extraction is alreday running
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode extractImagesFromVideo(const std::string & accessToken,
+                                                       const std::string & videoURL,
+                                                       const std::string & headers,
+                                                       std::string & imageUUID) = 0;
+
+    /// @brief Get status and progress percentage concerning an image extraction from video
+    /// @brief If status = COMPLETED then the image UUID can be used for a Structure From Motion processing
+    /// @param[in] accessToken a valid Token collected by client after login to the authentication server
+    /// @param[in] imageUUID the UUID of the set of images given by 'extractImagesFromVideo' method
+    /// @param[out] status the current image extraction status
+    /// @param[out] progress the current image extraction progress percentage (valid value should be between 0 and 1)
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the status and progress are available
+    /// * FrameworkReturnCode::_NOT_FOUND if data is not available
+    /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
+    /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
+    /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid
+    /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode getExtractImagesFromVideoStatus(const std::string & accessToken,
+                                                                const std::string & imageUUID,
+                                                                MapProcessingStatus & status,
+                                                                float & progress) const = 0;
+
     /// @brief Request for a map processing giving the type of process to apply (asynchronous)
     /// @param[in] accessToken a valid Token collected by client after login to the authentication server
-    /// @param[in] mapUUID the UUID of the map to process
+    /// @param[in] mapOrImageUUID the UUID of the map or images (SfM) to process
     /// @param[in] resultMapUUID the UUID of the new map resulting from the processing
     /// @param[in] processingType the type of process to apply on the map
     /// @return
@@ -457,7 +501,7 @@ public:
     /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
     /// * else FrameworkReturnCode::_ERROR_
     virtual FrameworkReturnCode requestMapProcessing(const std::string & accessToken,
-                                                     const std::string & mapUUID,
+                                                     const std::string & mapOrImageUUID,
                                                      const std::string & resultMapUUID,
                                                      const MapProcessingType processingType) = 0;
 
@@ -548,6 +592,74 @@ public:
                                             const std::string & mapUUID,
                                             const MapExportImportFormat & importFormat,
                                             const std::vector<unsigned char> & compressedZipImport) const = 0;
+
+    /// @brief Set the georeference for the given map
+    /// @param[in] accessToken a valid Token collected by client after login to the authentication server
+    /// @param[in] mapUUID UUID of the map to use
+    /// @param[in] geoReference the georeference of the map
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the georeference has been set
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
+    /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
+    /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid
+    /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode setMapGeoReference(const std::string & accessToken,
+                                                   const std::string & mapUUID,
+                                                   const SRef<SolAR::datastructure::GeoReference> & geoReference) = 0;
+
+    /// @brief Get the georeference of the given map
+    /// @param[in] accessToken a valid Token collected by client after login to the authentication server
+    /// @param[in] mapUUID UUID of the map to use
+    /// @param[out] geoReference the georeference of the map, if exists
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the georeference is available
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_MAP_NO_DATA if no georeference is available for the map
+    /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
+    /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
+    /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid
+    /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode getMapGeoReference(const std::string & accessToken,
+                                                   const std::string & mapUUID,
+                                                   SRef<SolAR::datastructure::GeoReference> & geoReference) const = 0;
+
+    /// @brief Indicate if a map has a georeference
+    /// @param[in] accessToken a valid Token collected by client after login to the authentication server
+    /// @param[in] mapUUID UUID of the map to use
+    /// @param[out] isGeoReferenced true if the map has a georeference, false otherwise
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the request succeeds
+    /// * FrameworkReturnCode::_UNKNOWN_MAP_UUID if mapUUID is unkown
+    /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
+    /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
+    /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid
+    /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode isMapGeoReferenced(const std::string & accessToken,
+                                                   const std::string & mapUUID,
+                                                   bool & isGeoReferenced) const = 0;
+
+    /// @brief Request the front end to get the geo-pose of a client
+    /// @brief based on the last pose processed by the relocalization service
+    /// @brief and transformed using the map geo-reference (if available)
+    /// @param[in] accessToken a valid Token collected by client after login to the authentication server
+    /// @param[in] clientUUID UUID of the client (must have an active mapping/relocalization session)
+    /// @param[out] geoPose the geo-pose, whose orientation is relative to the local East-North-Up frame at the pose position
+    /// @return
+    /// * FrameworkReturnCode::_SUCCESS if the client geo-pose is available
+    /// * FrameworkReturnCode::_UNKNOWN_CLIENT_UUID if the client UUID is unknown (no session)
+    /// * FrameworkReturnCode::_MAP_NO_DATA if no geo-pose is available for the client
+    /// * FrameworkReturnCode::_AUTHENT_SERVICE_UNAVAILABLE if authentication server is unavailable
+    /// * FrameworkReturnCode::_AUTHENT_REQUEST_FAILURE if the request to the authentication server failed
+    /// * FrameworkReturnCode::_AUTHENT_INVALID_TOKEN if the authentication token is invalid
+    /// * FrameworkReturnCode::_AUTHENT_RESOURCE_NOT_FOUND if the requested resource was not found on the authentication server
+    /// * else FrameworkReturnCode::_ERROR_
+    virtual FrameworkReturnCode getClientGeoPose(const std::string & accessToken,
+                                                 const std::string & clientUUID,
+                                                 SolAR::datastructure::GeoPose & geoPose) const = 0;
 
 protected:
     /// @brief Mode to use for the pipeline processing (Relocalization and Mapping by default)
