@@ -1,13 +1,18 @@
-/*******************************************************************************
- *  SolAR ARCloud
- *  (C) Copyright 2026 b<>com. All rights reserved.
+/**
+ * @copyright Copyright (c) 2026 B-com http://www.b-com.com/
  *
- *  IDDN: FR.001.020021.007.S.C.2024.000.00000
- *  This software is the confidential intellectual property of b<>com.
- *  You shall not disclose it and shall use it only in accordance with
- *  the terms of the license agreement you entered into with b<>com.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- ********************************************************************************/
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #ifndef SOLAR_API_DISPLAY_I3DMESHVIEWER_H
 #define SOLAR_API_DISPLAY_I3DMESHVIEWER_H
 
