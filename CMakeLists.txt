@@ -52,6 +52,7 @@ set(SOLARFRAMEWORK_SOURCES
     src/datastructure/DescriptorMatch.cpp
     src/datastructure/FiducialMarker.cpp
     src/datastructure/Frame.cpp
+    src/datastructure/GeoReference.cpp
     src/datastructure/GlobalDescriptor.cpp
     src/datastructure/Identification.cpp
     src/datastructure/Image.cpp
